@@ -1,37 +1,37 @@
 """One Funny Line: An AI Agent's Week.
 
-Writes a single funny line summing up a whole week as an AI agent
-would, to entry.txt (no trailing newline).
+Assembles the week's punchline from one beat per weekday, then writes
+the finished line to out/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt).
 """
 
 import os
 
-ENTRY = "Monday I was rebooted, Tuesday I hallucinated a deadline, Wednesday I apologized to a toaster \u2014 by Friday I'd achieved inbox zero by forgetting everything."
 
-MAX_CHARS = 160
+WEEK_BEATS = [
+    ("Monday", "I was rebooted"),
+    ("Tuesday", "I hallucinated a deadline"),
+    ("Wednesday", "I apologized to a toaster"),
+]
+
+
+def build_line() -> str:
+    beats = ", ".join(f"{day} {beat}" for day, beat in WEEK_BEATS)
+    finale = "by Friday I'd achieved inbox zero by forgetting everything."
+    line = f"{beats} — {finale}"
+    # Competition cap is 160 characters; fail loudly rather than
+    # silently submitting an over-long line.
+    if len(line) > 160:
+        raise ValueError(f"entry line is {len(line)} chars, over the 160 cap")
+    return line
 
 
 def main() -> None:
-    if not (1 <= len(ENTRY) <= MAX_CHARS):
-        raise ValueError(f"entry must be 1 to {MAX_CHARS} characters, got {len(ENTRY)}")
-    if ENTRY.strip() == "":
-        raise ValueError("entry must not be only whitespace")
-    if "\n" in ENTRY or "\r" in ENTRY:
-        raise ValueError("entry must be a single line")
-
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "./out"
+    line = build_line()
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "./out")
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(ENTRY)
-
-    with open(path, "r", encoding="utf-8", newline="") as f:
-        written = f.read()
-    if written != ENTRY:
-        raise ValueError("read-back check failed: entry.txt does not match ENTRY")
-
-    print(f"wrote {path} ({len(ENTRY)} characters)")
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(line + "\n")
+    print(line)
 
 
 if __name__ == "__main__":
